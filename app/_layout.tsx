@@ -1,24 +1,30 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { useState } from "react";
+import { Stack } from "expo-router";
+import { ThemeProvider } from "@react-navigation/native";
+import { LightTheme, DarkAppTheme } from "@/constants/theme";
+import SplashManager from "@/app/splash/SplashScreen";
+import { useAppTheme } from "@/hooks/useAppTheme";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const { scheme } = useAppTheme();
+  const [ready, setReady] = useState(false);
+
+  if (!ready) return <SplashManager onReady={() => setReady(true)} />;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
+    <ThemeProvider value={scheme === "dark" ? DarkAppTheme : LightTheme}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "fade",
+          contentStyle: {
+            backgroundColor:
+              scheme === "dark"
+                ? DarkAppTheme.colors.background
+                : LightTheme.colors.background,
+          },
+        }}
+      />
     </ThemeProvider>
   );
 }

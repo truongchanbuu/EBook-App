@@ -1,45 +1,69 @@
-import { PropsWithChildren, useState } from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import React, { PropsWithChildren, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
+import { useTheme } from "@react-navigation/native";
+import { Typography } from "@/constants/typography";
+import { Spacing } from "@/constants/spacing";
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+type CollapsibleProps = PropsWithChildren<{
+  title: string;
+}>;
 
-export function Collapsible({ children, title }: PropsWithChildren & { title: string }) {
+export function Collapsible({ children, title }: CollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const theme = useColorScheme() ?? 'light';
+  const { colors } = useTheme();
 
   return (
-    <ThemedView>
+    <View style={{ marginBottom: Spacing.md }}>
       <TouchableOpacity
-        style={styles.heading}
-        onPress={() => setIsOpen((value) => !value)}
-        activeOpacity={0.8}>
-        <IconSymbol
-          name="chevron.right"
-          size={18}
-          weight="medium"
-          color={theme === 'light' ? Colors.light.icon : Colors.dark.icon}
-          style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }}
+        onPress={() => setIsOpen(!isOpen)}
+        activeOpacity={0.8}
+        style={styles.header}
+      >
+        <MaterialIcons
+          name="chevron-right"
+          size={20}
+          color={colors.text}
+          style={{
+            transform: [{ rotate: isOpen ? "90deg" : "0deg" }],
+            marginRight: Spacing.xs,
+          }}
         />
-
-        <ThemedText type="defaultSemiBold">{title}</ThemedText>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{
+              color: colors.text,
+              fontFamily: Typography.family.medium,
+              fontSize: Typography.size.md,
+            }}
+          >
+            {title}
+          </Text>
+        </View>
       </TouchableOpacity>
-      {isOpen && <ThemedView style={styles.content}>{children}</ThemedView>}
-    </ThemedView>
+
+      {isOpen && (
+        <View
+          style={[
+            styles.content,
+            { borderLeftColor: colors.border, borderLeftWidth: 1 },
+          ]}
+        >
+          {children}
+        </View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.xs,
   },
   content: {
-    marginTop: 6,
-    marginLeft: 24,
+    marginLeft: Spacing.lg,
+    marginTop: Spacing.sm,
   },
 });

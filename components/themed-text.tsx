@@ -1,60 +1,91 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
-
-import { useThemeColor } from '@/hooks/use-theme-color';
+import React from "react";
+import { Text, TextProps, StyleSheet } from "react-native";
+import { useTheme } from "@react-navigation/native";
+import { Typography } from "@/constants/typography";
+import { LightColors, DarkColors } from "@/constants/color";
 
 export type ThemedTextProps = TextProps & {
+  variant?:
+    | "body"
+    | "title"
+    | "subtitle"
+    | "heading"
+    | "caption"
+    | "link"
+    | "semibold";
   lightColor?: string;
   darkColor?: string;
-  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link';
 };
 
 export function ThemedText({
   style,
+  variant = "body",
   lightColor,
   darkColor,
-  type = 'default',
   ...rest
 }: ThemedTextProps) {
-  const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const { dark, colors } = useTheme();
 
-  return (
-    <Text
-      style={[
-        { color },
-        type === 'default' ? styles.default : undefined,
-        type === 'title' ? styles.title : undefined,
-        type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
-        type === 'subtitle' ? styles.subtitle : undefined,
-        type === 'link' ? styles.link : undefined,
-        style,
-      ]}
-      {...rest}
-    />
-  );
+  const textColor =
+    dark && darkColor
+      ? darkColor
+      : !dark && lightColor
+      ? lightColor
+      : colors.text;
+
+  const textStyle = [
+    styles.base,
+    variant === "body" && styles.body,
+    variant === "title" && styles.title,
+    variant === "subtitle" && styles.subtitle,
+    variant === "heading" && styles.heading,
+    variant === "caption" && styles.caption,
+    variant === "link" && [
+      styles.link,
+      { color: dark ? DarkColors.primary : LightColors.primary },
+    ],
+    variant === "semibold" && styles.semibold,
+    { color: textColor },
+    style,
+  ];
+
+  return <Text style={textStyle} {...rest} />;
 }
 
 const styles = StyleSheet.create({
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
+  base: {
+    fontFamily: Typography.family.regular,
   },
-  defaultSemiBold: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '600',
+  body: {
+    fontSize: Typography.size.body,
+    lineHeight: Typography.lineHeight.md,
+  },
+  semibold: {
+    fontFamily: Typography.family.medium,
+    fontSize: Typography.size.body,
+    lineHeight: Typography.lineHeight.md,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    lineHeight: 32,
+    fontFamily: Typography.family.bold,
+    fontSize: Typography.size.title,
+    lineHeight: Typography.lineHeight.lg,
   },
   subtitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontFamily: Typography.family.medium,
+    fontSize: Typography.size.lg,
+  },
+  heading: {
+    fontFamily: Typography.family.bold,
+    fontSize: Typography.size.heading,
+  },
+  caption: {
+    fontFamily: Typography.family.regular,
+    fontSize: Typography.size.caption,
+    lineHeight: Typography.lineHeight.sm,
   },
   link: {
-    lineHeight: 30,
-    fontSize: 16,
-    color: '#0a7ea4',
+    fontFamily: Typography.family.medium,
+    fontSize: Typography.size.md,
+    textDecorationLine: "underline",
   },
 });
