@@ -23,9 +23,7 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const isTablet = width > 800;
 
-  // Fetch books - default to "ja" for Japanese books
-  // Modify to support multiple languages if needed
-  const { books, loading, error } = useBooks(searchQuery, "ja");
+  const { books, loading, error } = useBooks(searchQuery, null);
 
   const booksByLanguage = useMemo(() => {
     const grouped: Record<string, Book[]> = {};

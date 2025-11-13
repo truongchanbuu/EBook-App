@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useEffect } from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
@@ -25,10 +25,14 @@ export default function SplashManager({ onReady }: { onReady: () => void }) {
     loadTheme();
   }, []);
 
-  const onLayoutRootView = useCallback(async () => {
+  useEffect(() => {
     if (fontsLoaded && isThemeLoaded) {
-      await SplashScreen.hideAsync();
-      onReady();
+      const timer = setTimeout(async () => {
+        await SplashScreen.hideAsync();
+        onReady();
+      }, 400);
+
+      return () => clearTimeout(timer);
     }
   }, [fontsLoaded, isThemeLoaded]);
 
@@ -40,7 +44,6 @@ export default function SplashManager({ onReady }: { onReady: () => void }) {
         styles.container,
         { backgroundColor: colors.background, padding: Spacing.xl },
       ]}
-      onLayout={onLayoutRootView}
     >
       <Image
         source={require("@/assets/images/splash-icon.png")}

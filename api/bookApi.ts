@@ -3,13 +3,22 @@ import { apiClient } from "@/utils";
 
 /**
  * Get all books by language and optional query keyword
+ * @param language - Filter by language code (e.g., 'ja', 'en', 'vi'). Pass null/undefined to get all languages.
+ * @param query - Search query (searches in title, author, description). Pass empty string or null to skip search.
  */
 export async function getBooks(
-  language: string,
-  query: string
+  language?: string | null,
+  query?: string | null
 ): Promise<Book[]> {
   try {
-    const res = await apiClient.get(`/books`, { params: { language, query } });
+    const params: Record<string, string> = {};
+    if (language && language.trim()) {
+      params.language = language.trim();
+    }
+    if (query && query.trim()) {
+      params.query = query.trim();
+    }
+    const res = await apiClient.get(`/books`, { params });
     return res.data;
   } catch (error: any) {
     console.error("getBooks error:", error?.response?.data || error.message);
